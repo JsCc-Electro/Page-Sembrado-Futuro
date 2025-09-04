@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fundación Sembrando Futuro | Rioblanco, Tolima</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals with Hopeful Accents -->
+    <!-- Application Structure Plan: A narrative, single-page journey designed to build empathy and drive action. The flow starts broad (the context of Rioblanco), narrows to the Foundation's purpose, details the target populations, presents the main project (Hogar Gerontológico), and culminates in an interactive "call to action" section where users can explore specific, fundable programs with dynamic budget visualizations. This structure was chosen to first establish the "why" before presenting the "what" and "how," making the request for funding more compelling and understandable. -->
+    <!-- Visualization & Content Choices: 
+        - Rioblanco Context: Donut Chart (Chart.js) to show the shocking part-to-whole relationship of conflict victims to the total population. Goal: Inform/Impact. Interaction: Hover tooltip. Justification: High visual impact for a key statistic.
+        - Población Prioritaria: Interactive Cards (HTML/CSS/JS) that reveal challenges on click. Goal: Organize/Inform. Interaction: Click to reveal. Justification: Keeps the UI clean while allowing users to drill down into specific areas of interest.
+        - Proyecto Macro Diagram: Styled HTML/CSS Flexbox. Goal: Organize/Explain. Interaction: Static visual. Justification: A clear, accessible way to show process/components without complex libraries or forbidden SVG.
+        - Programas Financiables: Dynamic Text + Interactive Bar Chart (Chart.js). Goal: Compare/Inform/Persuade. Interaction: Click buttons to update chart and text. Justification: This is the core interactive element, allowing potential donors to visually compare budget allocations across different programs, making their potential investment feel more tangible and transparent.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #FDF8F0; }
+        .chart-container { position: relative; width: 100%; max-width: 500px; margin-left: auto; margin-right: auto; height: 300px; max-height: 400px; }
+        @media (min-width: 768px) { .chart-container { height: 350px; } }
+        .nav-link { transition: color 0.3s; }
+        .nav-link:hover { color: #E67E22; }
+        .program-btn.active { background-color: #2C3E50; color: #FFFFFF; }
+        .program-btn { transition: all 0.3s; }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Header & Navigation -->
+    <header class="bg-[#FDF8F0] sticky top-0 z-50 shadow-md">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-xl font-extrabold text-[#2C3E50]">Sembrando Futuro</h1>
+            <div class="hidden md:flex space-x-8">
+                <a href="#contexto" class="nav-link text-gray-600 font-semibold">Contexto</a>
+                <a href="#mision" class="nav-link text-gray-600 font-semibold">Misión</a>
+                <a href="#proyecto" class="nav-link text-gray-600 font-semibold">Proyecto</a>
+                <a href="#programas" class="nav-link text-gray-600 font-semibold">Invierta Aquí</a>
+            </div>
+            <a href="mailto:fundasembrando_futuro@hotmail.com" class="bg-[#E67E22] text-white px-4 py-2 rounded-full font-bold hover:bg-[#D35400] transition">Contactar</a>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-6 py-12">
+
+        <!-- Hero Section -->
+        <section class="text-center py-16">
+            <h2 class="text-4xl md:text-6xl font-extrabold text-[#2C3E50] leading-tight">Dignidad, Memoria y Paz</h2>
+            <p class="mt-4 text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">En el corazón de Rioblanco, Tolima, construimos un refugio para sanar las heridas del conflicto y honrar a nuestros mayores. Únase a nosotros.</p>
+        </section>
+
+        <!-- Contexto Section -->
+        <section id="contexto" class="py-16 bg-white rounded-2xl shadow-lg">
+            <div class="text-center mb-12 px-6">
+                <h3 class="text-3xl font-extrabold text-[#2C3E50]">Nuestro Contexto: La Realidad de Rioblanco</h3>
+                <p class="mt-2 text-gray-600 max-w-2xl mx-auto">Somos un municipio resiliente, marcado por la historia del país. Estos datos son el punto de partida de nuestra misión.</p>
+            </div>
+            <div class="grid md:grid-cols-2 gap-8 items-center px-6">
+                <div class="text-center md:text-left">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-[#FDF8F0] p-4 rounded-lg">
+                            <p class="text-4xl font-extrabold text-[#E67E22]">23,429</p>
+                            <p class="text-gray-600">Habitantes (2024)</p>
+                        </div>
+                        <div class="bg-[#FDF8F0] p-4 rounded-lg">
+                            <p class="text-4xl font-extrabold text-[#E67E22]">>4,300</p>
+                            <p class="text-gray-600">Adultos Mayores</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 bg-[#2C3E50] text-white p-6 rounded-lg">
+                        <p class="text-5xl font-extrabold">10,580</p>
+                        <p class="mt-1 text-lg">Personas registradas como víctimas del conflicto armado. Son padres, madres y abuelos que necesitan nuestro apoyo.</p>
+                    </div>
+                </div>
+                <div>
+                    <div class="chart-container">
+                        <canvas id="victimasChart"></canvas>
+                    </div>
+                    <p class="text-center text-sm text-gray-500 mt-2">Fuente: Unidad para las Víctimas, 2024</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mision y Principios Section -->
+        <section id="mision" class="py-16">
+            <div class="grid md:grid-cols-3 gap-8 text-center">
+                <div>
+                    <div class="text-4xl">🕊️</div>
+                    <h4 class="text-2xl font-bold text-[#2C3E50] mt-2">Misión</h4>
+                    <p class="text-gray-600 mt-2">Promover el desarrollo integral de poblaciones vulnerables en Rioblanco, con un enfoque en la sanación, la dignidad humana y la construcción de paz sostenible.</p>
+                </div>
+                <div>
+                    <div class="text-4xl">🎯</div>
+                    <h4 class="text-2xl font-bold text-[#2C3E50] mt-2">Visión</h4>
+                    <p class="text-gray-600 mt-2">Ser una fundación líder en la creación de entornos protectores y de bienestar para los adultos mayores, mujeres y niños afectados por la violencia en el Sur del Tolima.</p>
+                </div>
+                <div>
+                    <div class="text-4xl">🤝</div>
+                    <h4 class="text-2xl font-bold text-[#2C3E50] mt-2">Principios</h4>
+                    <p class="text-gray-600 mt-2">Dignidad, Respeto, Transparencia, Resiliencia y Corresponsabilidad. Creemos en el poder de la comunidad para sanar y reconstruir.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Población Prioritaria Section -->
+        <section id="poblacion" class="py-16 bg-white rounded-2xl shadow-lg px-6">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-extrabold text-[#2C3E50]">Nuestra Población Prioritaria</h3>
+                <p class="mt-2 text-gray-600 max-w-2xl mx-auto">Enfocamos nuestros esfuerzos en quienes más lo necesitan. Haga clic en cada grupo para conocer los desafíos que enfrentan.</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="p-6 rounded-lg bg-[#FDF8F0] cursor-pointer" onclick="toggleDetails('adultos')">
+                    <h4 class="text-2xl font-bold text-[#2C3E50]">👵 Adultos Mayores</h4>
+                    <div id="details-adultos" class="mt-2 text-gray-600 hidden">
+                        Portadores de la memoria histórica, a menudo viven en condiciones de abandono y con secuelas físicas y psicológicas del conflicto no tratadas.
+                    </div>
+                </div>
+                <div class="p-6 rounded-lg bg-[#FDF8F0] cursor-pointer" onclick="toggleDetails('mujeres')">
+                    <h4 class="text-2xl font-bold text-[#2C3E50]">👩 Mujeres</h4>
+                    <div id="details-mujeres" class="mt-2 text-gray-600 hidden">
+                        Pilares de la familia y la comunidad. Enfrentan altas tasas de violencia intrafamiliar y barreras para su autonomía económica y participación social.
+                    </div>
+                </div>
+                <div class="p-6 rounded-lg bg-[#FDF8F0] cursor-pointer" onclick="toggleDetails('ninos')">
+                    <h4 class="text-2xl font-bold text-[#2C3E50]">👧 Niños y Adolescentes</h4>
+                    <div id="details-ninos" class="mt-2 text-gray-600 hidden">
+                        Crecen en entornos con riesgo de reclutamiento, consumo de sustancias y deserción escolar. Buscamos romper estos ciclos de vulnerabilidad.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Proyecto Macro Section -->
+        <section id="proyecto" class="py-16">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-extrabold text-[#2C3E50]">El Proyecto Macro: Hogar Gerontológico de Rioblanco</h3>
+                <p class="mt-2 text-gray-600 max-w-3xl mx-auto">Nuestra iniciativa insignia es una respuesta integral y sostenible a la necesidad más sentida de la comunidad: un espacio digno y profesional para el cuidado de nuestros mayores.</p>
+            </div>
+            <div class="mt-8 flex flex-col md:flex-row items-center justify-center gap-4 md:gap-2 text-center text-sm md:text-base">
+                <div class="bg-white p-4 rounded-lg shadow-md w-full md:w-1/4">
+                    <p class="font-bold text-[#2C3E50]">1. Infraestructura Digna</p>
+                    <p class="text-gray-600">Espacios seguros, accesibles y acogedores.</p>
+                </div>
+                <div class="text-2xl text-[#E67E22] font-bold">→</div>
+                <div class="bg-white p-4 rounded-lg shadow-md w-full md:w-1/4">
+                    <p class="font-bold text-[#2C3E50]">2. Dotación Especializada</p>
+                    <p class="text-gray-600">Equipos para cuidado médico, terapia y bienestar.</p>
+                </div>
+                <div class="text-2xl text-[#E67E22] font-bold">→</div>
+                <div class="bg-white p-4 rounded-lg shadow-md w-full md:w-1/4">
+                    <p class="font-bold text-[#2C3E50]">3. Talento Humano Calificado</p>
+                    <p class="text-gray-600">Equipo interdisciplinario y con enfoque psicosocial.</p>
+                </div>
+                 <div class="text-2xl text-[#E67E22] font-bold">→</div>
+                <div class="bg-white p-4 rounded-lg shadow-md w-full md:w-1/4">
+                    <p class="font-bold text-[#E67E22]">4. Sostenibilidad</p>
+                    <p class="text-gray-600">Modelo mixto con fondos PDET, ZOMAC y cooperación.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Programas Financiables Section -->
+        <section id="programas" class="py-16 bg-white rounded-2xl shadow-lg px-6">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-extrabold text-[#2C3E50]">Invierta Aquí: Programas de Impacto Directo</h3>
+                <p class="mt-2 text-gray-600 max-w-3xl mx-auto">Su apoyo puede transformar vidas. Seleccione un programa para ver sus objetivos, impacto y cómo se distribuye su presupuesto anual.</p>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-4 mb-8">
+                <button id="btn-salud" class="program-btn active px-6 py-2 border border-gray-300 rounded-full font-semibold" onclick="selectProgram('salud')">Salud y Movimiento</button>
+                <button id="btn-memorias" class="program-btn px-6 py-2 border border-gray-300 rounded-full font-semibold" onclick="selectProgram('memorias')">Memorias Vivas</button>
+                <button id="btn-nutricion" class="program-btn px-6 py-2 border border-gray-300 rounded-full font-semibold" onclick="selectProgram('nutricion')">Nutriendo Años Dorados</button>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
+                <div id="program-details">
+                    <!-- Dynamic Content Here -->
+                </div>
+                <div>
+                    <div class="chart-container h-96">
+                        <canvas id="budgetChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    
+    <footer class="bg-[#2C3E50] text-white mt-16">
+        <div class="container mx-auto px-6 py-8 text-center">
+            <h5 class="font-bold text-lg">Fundación Sembrando Futuro</h5>
+            <p class="mt-2 text-gray-300">Construyendo paz en Rioblanco, Tolima.</p>
+            <p class="mt-1 text-sm text-gray-400">NIT: 900485812-1 | fundasembrando_futuro@hotmail.com</p>
+        </div>
+    </footer>
+
+
+    <script>
+        const victimasData = {
+            totalPoblacion: 23429,
+            victimas: 10580,
+        };
+        victimasData.noVictimas = victimasData.totalPoblacion - victimasData.victimas;
+
+        const ctxVictimas = document.getElementById('victimasChart').getContext('2d');
+        new Chart(ctxVictimas, {
+            type: 'doughnut',
+            data: {
+                labels: ['Población Víctima', 'Resto de la Población'],
+                datasets: [{
+                    data: [victimasData.victimas, victimasData.noVictimas],
+                    backgroundColor: ['#E67E22', '#34495E'],
+                    borderColor: '#FDF8F0',
+                    borderWidth: 4,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: {
+                    legend: { position: 'bottom' },
+                    title: { display: true, text: 'Casi la mitad de la población ha sido víctima', font: {size: 16}, color: '#2C3E50' },
+                    tooltip: { callbacks: { title: (ctx) => ctx[0].label } }
+                }
+            }
+        });
+
+        function toggleDetails(group) {
+            const detailElement = document.getElementById(`details-${group}`);
+            detailElement.classList.toggle('hidden');
+        }
+
+        const programData = {
+            salud: {
+                title: "Salud y Movimiento: Recuperando la Vitalidad",
+                description: "Mejora la salud física y mental de 50 adultos mayores a través de fisioterapia, apoyo psicológico y terapia ocupacional para sanar las secuelas del conflicto.",
+                impact: "Reduce en 30% el riesgo de caídas y disminuye síntomas de ansiedad y depresión en un 40% de los participantes.",
+                total: "70,000,000",
+                budget: {
+                    labels: ['Rec. Humanos (Fisio, Psico)', 'Materiales Terapéuticos', 'Operativos'],
+                    values: [52000000, 12000000, 6000000]
+                }
+            },
+            memorias: {
+                title: "Memorias Vivas: Tejiendo Historias de Paz",
+                description: "Recupera y dignifica la memoria histórica de los mayores como un ejercicio de sanación personal y un legado para la comunidad a través de talleres de historia oral y publicaciones.",
+                impact: "Fortalece la autoestima, preserva el patrimonio cultural y construye puentes de diálogo intergeneracional.",
+                total: "65,000,000",
+                budget: {
+                    labels: ['Rec. Humanos (Social, Comms)', 'Producción (Libro, Archivo)', 'Eventos y Logística'],
+                    values: [39000000, 18000000, 8000000]
+                }
+            },
+            nutricion: {
+                title: "Nutriendo Años Dorados con Sabor Local",
+                description: "Garantiza una nutrición especializada para 50 residentes, implementando una huerta orgánica y creando alianzas con productores locales para promover la seguridad alimentaria.",
+                impact: "Mejora en 80% los indicadores nutricionales, reduce complicaciones de enfermedades crónicas y provee 30% de las hortalizas consumidas.",
+                total: "75,000,000",
+                budget: {
+                    labels: ['Rec. Humanos (Nutri, Agro)', 'Insumos y Suplementos', 'Compras a Productores Locales'],
+                    values: [33000000, 30000000, 12000000]
+                }
+            }
+        };
+
+        let budgetChart;
+        const ctxBudget = document.getElementById('budgetChart').getContext('2d');
+
+        function updateProgramDetails(programKey) {
+            const data = programData[programKey];
+            const container = document.getElementById('program-details');
+            
+            container.innerHTML = `
+                <h4 class="text-2xl font-extrabold text-[#2C3E50]">${data.title}</h4>
+                <p class="mt-4 text-gray-600">${data.description}</p>
+                <div class="mt-6 bg-[#FDF8F0] p-4 rounded-lg">
+                    <p class="font-bold text-[#2C3E50]">Impacto Esperado:</p>
+                    <p class="text-gray-700">${data.impact}</p>
+                </div>
+                <div class="mt-6">
+                    <p class="text-lg font-bold text-gray-600">Presupuesto Anual Total:</p>
+                    <p class="text-4xl font-extrabold text-[#E67E22]">$${new Intl.NumberFormat('es-CO').format(data.total)}</p>
+                </div>
+            `;
+            
+            if (budgetChart) {
+                budgetChart.data.labels = data.budget.labels;
+                budgetChart.data.datasets[0].data = data.budget.values;
+                budgetChart.update();
+            } else {
+                budgetChart = new Chart(ctxBudget, {
+                    type: 'bar',
+                    data: {
+                        labels: data.budget.labels,
+                        datasets: [{
+                            label: 'Distribución del Presupuesto (COP)',
+                            data: data.budget.values,
+                            backgroundColor: ['#2C3E50', '#34495E', '#7F8C8D'],
+                            borderRadius: 5,
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { 
+                                callbacks: { 
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) { label += ': '; }
+                                        if (context.parsed.x !== null) {
+                                            label += new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(context.parsed.x);
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                ticks: {
+                                    callback: function(value, index, values) {
+                                        return new Intl.NumberFormat('es-CO', { notation: 'compact', compactDisplay: 'short' }).format(value);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function selectProgram(programKey) {
+            document.querySelectorAll('.program-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`btn-${programKey}`).classList.add('active');
+            updateProgramDetails(programKey);
+        }
+
+        // Initial load
+        selectProgram('salud');
+    </script>
+</body>
+</html>
